@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    >
+    <title>Research Grant AI</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RG</div>
+        <div>
+          <h1>Research Grant AI</h1>
+          <p>Grant writing assistant workspace</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" id="exportBtn" title="Export final document" aria-label="Export final document">⇩</button>
+        <button class="icon-button" id="resetBtn" title="Reset demo workspace" aria-label="Reset demo workspace">↺</button>
+      </div>
+    </header>
+
+    <aside class="sidebar" aria-label="Primary navigation">
+      <nav>
+        <button class="nav-item active" data-view="dashboard"><span aria-hidden="true">▦</span> Dashboard</button>
+        <button class="nav-item" data-view="pipeline"><span aria-hidden="true">◇</span> Pipeline</button>
+        <button class="nav-item" data-view="document"><span aria-hidden="true">▤</span> Document</button>
+        <button class="nav-item" data-view="budget"><span aria-hidden="true">$</span> Budget</button>
+        <button class="nav-item" data-view="compliance"><span aria-hidden="true">✓</span> Compliance</button>
+      </nav>
+      <section class="agent-chip" aria-live="polite">
+        <div class="chip-head">
+          <span class="pulse" aria-hidden="true"></span>
+          <strong id="activeAgentName">Idle</strong>
+        </div>
+        <p id="activeAgentText">Create or select a project to begin the grant pipeline.</p>
+        <progress class="meter" id="overallMeter" max="100" value="0">0%</progress>
+      </section>
+    </aside>
+
+    <main>
+      <section class="view active" id="dashboard">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Workspace</p>
+            <h2>Current Projects</h2>
+          </div>
+          <button class="primary-btn" id="newProjectBtn">+ New Project</button>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat">
+            <span>Active Grants</span>
+            <strong id="statActive">0</strong>
+          </article>
+          <article class="stat">
+            <span>Compliance Score</span>
+            <strong id="statCompliance">0%</strong>
+          </article>
+          <article class="stat">
+            <span>Total Budget</span>
+            <strong id="statBudget">$0</strong>
+          </article>
+          <article class="stat">
+            <span>Pipeline Progress</span>
+            <strong id="statProgress">0%</strong>
+          </article>
+        </div>
+
+        <div class="layout-grid">
+          <section>
+            <div class="panel-head">
+              <h3>Grant Queue</h3>
+              <span id="selectedProjectLabel">No project selected</span>
+            </div>
+            <div class="project-list" id="projectList"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Intelligence Feed</h3>
+              <span>Live</span>
+            </div>
+            <div class="log-feed" id="logFeed" aria-live="polite"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="pipeline">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Multi-agent pipeline</p>
+            <h2>Run Grant Agents</h2>
+          </div>
+          <button class="primary-btn" id="runPipelineBtn">Run Pipeline</button>
+        </div>
+        <div class="agent-grid" id="agentGrid"></div>
+      </section>
+
+      <section class="view" id="document">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Proposal draft</p>
+            <h2>Document Editor</h2>
+          </div>
+          <button class="secondary-btn" id="saveDocumentBtn">Save Draft</button>
+        </div>
+        <label class="field-label" for="documentEditor">Grant narrative</label>
+        <textarea id="documentEditor" class="editor" spellcheck="true"></textarea>
+      </section>
+
+      <section class="view" id="budget">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Cost planning</p>
+            <h2>Budget Builder</h2>
+          </div>
+          <button class="secondary-btn" id="addBudgetBtn">+ Add Line</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Item</th>
+                <th>Amount</th>
+                <th>Justification</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="budgetBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view" id="compliance">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Submission readiness</p>
+            <h2>Compliance Report</h2>
+          </div>
+          <button class="secondary-btn" id="runComplianceBtn">Recheck</button>
+        </div>
+        <div class="compliance-list" id="complianceList"></div>
+      </section>
+    </main>
+
+    <dialog id="projectDialog">
+      <form method="dialog" id="projectForm">
+        <div class="dialog-head">
+          <h2>New Grant Project</h2>
+          <button class="icon-button" id="closeDialogBtn" type="button" aria-label="Close">×</button>
+        </div>
+        <label class="field-label" for="titleInput">Project title</label>
+        <input id="titleInput" required maxlength="120" autocomplete="off">
+        <label class="field-label" for="topicInput">Research idea</label>
+        <textarea id="topicInput" required maxlength="1200"></textarea>
+        <div class="field-row">
+          <label>
+            <span class="field-label">Agency</span>
+            <select id="agencyInput">
+              <option>NIH</option>
+              <option>NSF</option>
+              <option>DOD</option>
+            </select>
+          </label>
+          <label>
+            <span class="field-label">Mechanism</span>
+            <select id="mechanismInput">
+              <option>R01</option>
+              <option>R21</option>
+              <option>CAREER</option>
+              <option>SBIR</option>
+            </select>
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button class="secondary-btn" id="cancelDialogBtn" type="button">Cancel</button>
+          <button class="primary-btn" id="createProjectSubmit" type="submit">Create Project</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
